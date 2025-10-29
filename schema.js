@@ -1,16 +1,19 @@
 // schema.js
+require('dotenv').config();
 const mongoose = require('mongoose');
 
-const NotificationSchema = new mongoose.Schema({
+const NotificationsSchema = new mongoose.Schema({
   email: {
     type: Boolean,
-    default: true
+    default: true,
+    required: true
   },
   sms: {
     type: Boolean,
-    default: false
+    default: false,
+    required: true
   }
-}, { _id: false }); // no separate id for nested object
+}, { _id: false });
 
 const PreferencesSchema = new mongoose.Schema({
   theme: {
@@ -23,8 +26,8 @@ const PreferencesSchema = new mongoose.Schema({
     default: 'en'
   },
   notifications: {
-    type: NotificationSchema,
-    default: () => ({}) // ensures default object created
+    type: NotificationsSchema,
+    default: () => ({}) // ensures nested defaults apply
   }
 }, { _id: false });
 
@@ -38,7 +41,7 @@ const UserPreferencesSchema = new mongoose.Schema({
   preferences: {
     type: PreferencesSchema,
     required: [true, 'preferences object is required'],
-    default: () => ({}) // ensures preferences object exists
+    default: () => ({}) // empty object will be filled with nested defaults
   }
 }, {
   timestamps: true

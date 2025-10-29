@@ -3,36 +3,32 @@ require('dotenv').config();
 const mongoose = require('mongoose');
 const UserPreferences = require('./schema');
 
-async function run() {
-  try {
+async function main(){
+  try{
     await mongoose.connect(process.env.MONGO_URI, { useNewUrlParser: true, useUnifiedTopology: true });
     console.log('Connected to MongoDB');
 
     // Clean up for repeated runs (optional)
-    await UserPreferences.deleteMany({});
+    // await UserPreferences.deleteMany({});
 
-    // Create a sample user
-    const u = await UserPreferences.create({
-      username: 'test_user_1',
-      preferences: {
-        theme: 'dark',
-        language: 'en',
-        notifications: { email: true, sms: false }
-      }
+    // Insert sample doc
+    const user = new UserPreferences({
+      username: 'alice123',
+      // preferences omitted to test defaults
     });
 
-    console.log('Inserted:', u);
+    const saved = await user.save();
+    console.log('Saved:', saved);
 
-    // Query
-    const found = await UserPreferences.findOne({ username: 'test_user_1' }).lean();
+    // Find
+    const found = await UserPreferences.findOne({ username: 'alice123' }).lean();
     console.log('Found:', found);
 
     await mongoose.disconnect();
-    console.log('Disconnected');
-  } catch (err) {
-    console.error('Error:', err);
-    await mongoose.disconnect();
+  } catch (err){
+    console.error(err);
+    process.exit(1);
   }
 }
 
-run();
+main();
